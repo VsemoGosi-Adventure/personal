@@ -37,6 +37,7 @@ type PersonalProfile struct {
 	LocationUpdatedAt pgtype.Timestamptz
 	CreatedAt         pgtype.Timestamptz
 	UpdatedAt         pgtype.Timestamptz
+	DisplayName       pgtype.Text
 }
 
 type PersonalUserInterest struct {

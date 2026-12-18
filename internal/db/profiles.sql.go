@@ -12,18 +12,19 @@ import (
 )
 
 const getProfile = `-- name: GetProfile :one
-SELECT user_id, username, bio, avatar_url, created_at, updated_at
+SELECT user_id, username, display_name, bio, avatar_url, created_at, updated_at
 FROM personal.profiles
 WHERE user_id = $1
 `
 
 type GetProfileRow struct {
-	UserID    pgtype.UUID
-	Username  string
-	Bio       pgtype.Text
-	AvatarUrl pgtype.Text
-	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
+	UserID      pgtype.UUID
+	Username    string
+	DisplayName pgtype.Text
+	Bio         pgtype.Text
+	AvatarUrl   pgtype.Text
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
 }
 
 func (q *Queries) GetProfile(ctx context.Context, userID pgtype.UUID) (GetProfileRow, error) {
@@ -32,6 +33,7 @@ func (q *Queries) GetProfile(ctx context.Context, userID pgtype.UUID) (GetProfil
 	err := row.Scan(
 		&i.UserID,
 		&i.Username,
+		&i.DisplayName,
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
@@ -41,36 +43,40 @@ func (q *Queries) GetProfile(ctx context.Context, userID pgtype.UUID) (GetProfil
 }
 
 const upsertProfile = `-- name: UpsertProfile :one
-INSERT INTO personal.profiles (user_id, username, bio, avatar_url)
-VALUES ($1, $2, $3, $4)
+INSERT INTO personal.profiles (user_id, username, display_name, bio, avatar_url)
+VALUES ($1, $2, $3, $4, $5)
 ON CONFLICT (user_id) DO UPDATE SET
     username = EXCLUDED.username,
+    display_name = COALESCE(EXCLUDED.display_name, profiles.display_name),
     bio = EXCLUDED.bio,
     avatar_url = EXCLUDED.avatar_url,
     updated_at = NOW()
-RETURNING user_id, username, bio, avatar_url, created_at, updated_at
+RETURNING user_id, username, display_name, bio, avatar_url, created_at, updated_at
 `
 
 type UpsertProfileParams struct {
-	UserID    pgtype.UUID
-	Username  string
-	Bio       pgtype.Text
-	AvatarUrl pgtype.Text
+	UserID      pgtype.UUID
+	Username    string
+	DisplayName pgtype.Text
+	Bio         pgtype.Text
+	AvatarUrl   pgtype.Text
 }
 
 type UpsertProfileRow struct {
-	UserID    pgtype.UUID
-	Username  string
-	Bio       pgtype.Text
-	AvatarUrl pgtype.Text
-	CreatedAt pgtype.Timestamptz
-	UpdatedAt pgtype.Timestamptz
+	UserID      pgtype.UUID
+	Username    string
+	DisplayName pgtype.Text
+	Bio         pgtype.Text
+	AvatarUrl   pgtype.Text
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
 }
 
 func (q *Queries) UpsertProfile(ctx context.Context, arg UpsertProfileParams) (UpsertProfileRow, error) {
 	row := q.db.QueryRow(ctx, upsertProfile,
 		arg.UserID,
 		arg.Username,
+		arg.DisplayName,
 		arg.Bio,
 		arg.AvatarUrl,
 	)
@@ -78,6 +84,7 @@ func (q *Queries) UpsertProfile(ctx context.Context, arg UpsertProfileParams) (U
 	err := row.Scan(
 		&i.UserID,
 		&i.Username,
+		&i.DisplayName,
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,

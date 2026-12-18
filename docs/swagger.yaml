@@ -40,6 +40,11 @@ definitions:
       bio:
         type: string
         x-nullable: true
+      displayName:
+        maxLength: 60
+        minLength: 1
+        type: string
+        x-nullable: true
       username:
         type: string
     required:
@@ -56,6 +61,9 @@ definitions:
       createdAt:
         format: date-time
         type: string
+      displayName:
+        type: string
+        x-nullable: true
       updatedAt:
         format: date-time
         type: string
@@ -307,8 +315,8 @@ paths:
     put:
       consumes:
       - application/json
-      description: Полностью заменяет редактируемые поля профиля пользователя из заголовка
-        X-User-ID.
+      description: Обновляет редактируемые поля своего профиля. При отсутствии displayName
+        или значении null прежнее имя сохраняется.
       parameters:
       - description: Поля профиля
         in: body
