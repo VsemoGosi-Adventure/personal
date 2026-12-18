@@ -17,7 +17,7 @@ go run ./cmd
 | Метод | Маршрут | Действие |
 | --- | --- | --- |
 | `GET` | `/v1/profile` | Прочитать свой профиль |
-| `PUT` | `/v1/profile` | Создать или полностью заменить редактируемые поля профиля |
+| `PUT` | `/v1/profile` | Обновить редактируемые поля профиля |
 | `GET` | `/v1/interests` | Получить справочник интересов |
 | `GET` | `/v1/profile/interests` | Получить свои интересы |
 | `PUT` | `/v1/profile/interests/:interestID` | Добавить интерес (повторный запрос безопасен) |
@@ -28,7 +28,9 @@ go run ./cmd
 | `POST` | `/v1/auth/logout` | Сброс refresh-токена (204) |
 | `GET` | `/v1/auth/verify` | Проверка Bearer JWT для Traefik ForwardAuth; ответ `X-User-ID` |
 
-Тело `PUT /v1/profile`: `{"username":"Alice","bio":"Hello","avatarUrl":null}`. `username` обязателен; `bio` и `avatarUrl` могут быть строкой или `null`. Ответы используют JSON с полями `userId`, `createdAt`, `updatedAt`. Ошибки имеют форму `{"error":{"code":"...","message":"..."}}`.
+Пример тела `PUT /v1/profile` — `{"username":"alice","displayName":"Алиса","bio":"Люблю прогулки","avatarUrl":null}`. Поле `username` обязательно. Отображаемое имя `displayName` допускает от 1 до 60 символов после удаления пробелов по краям. Если поле пропущено или равно `null`, прежнее имя сохраняется. Поля `bio` и `avatarUrl` заменяются при обновлении, включая `null`. `GET /v1/profile` возвращает `displayName: null`, пока имя не задано. Ошибки имеют форму `{"error":{"code":"...","message":"..."}}`.
+
+Стартовые варианты интересов добавляются миграцией. Используйте ID из `GET /v1/interests` при добавлении и удалении интересов.
 
 Хранение настроек приватности пока не реализовано: таблицы для него нет.
 

@@ -350,7 +350,7 @@ const docTemplate = `{
                         "XUserID": []
                     }
                 ],
-                "description": "Полностью заменяет редактируемые поля профиля пользователя из заголовка X-User-ID.",
+                "description": "Обновляет редактируемые поля своего профиля. При отсутствии displayName или значении null прежнее имя сохраняется.",
                 "consumes": [
                     "application/json"
                 ],
@@ -632,6 +632,12 @@ const docTemplate = `{
                     "type": "string",
                     "x-nullable": true
                 },
+                "displayName": {
+                    "type": "string",
+                    "maxLength": 60,
+                    "minLength": 1,
+                    "x-nullable": true
+                },
                 "username": {
                     "type": "string"
                 }
@@ -651,6 +657,10 @@ const docTemplate = `{
                 "createdAt": {
                     "type": "string",
                     "format": "date-time"
+                },
+                "displayName": {
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "updatedAt": {
                     "type": "string",

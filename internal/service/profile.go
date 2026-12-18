@@ -32,12 +32,13 @@ func (s *profileService) Get(ctx context.Context, userID string) (domain.Profile
 		return domain.Profile{}, err
 	}
 	return domain.Profile{
-		UserID:    userID,
-		Username:  row.Username,
-		Bio:       optionalText(row.Bio),
-		AvatarURL: optionalText(row.AvatarUrl),
-		CreatedAt: row.CreatedAt.Time,
-		UpdatedAt: row.UpdatedAt.Time,
+		UserID:      userID,
+		Username:    row.Username,
+		DisplayName: optionalText(row.DisplayName),
+		Bio:         optionalText(row.Bio),
+		AvatarURL:   optionalText(row.AvatarUrl),
+		CreatedAt:   row.CreatedAt.Time,
+		UpdatedAt:   row.UpdatedAt.Time,
 	}, nil
 }
 
@@ -50,18 +51,27 @@ func (s *profileService) Upsert(ctx context.Context, userID string, update domai
 	if username == "" || utf8.RuneCountInString(username) > 50 {
 		return domain.Profile{}, domain.ErrInvalidProfile
 	}
+	if update.DisplayName != nil {
+		name := strings.TrimSpace(*update.DisplayName)
+		if name == "" || utf8.RuneCountInString(name) > 60 {
+			return domain.Profile{}, domain.ErrInvalidProfile
+		}
+		update.DisplayName = &name
+	}
 	row, err := s.queries.UpsertProfile(ctx, db.UpsertProfileParams{
-		UserID: id, Username: username, Bio: textValue(update.Bio), AvatarUrl: textValue(update.AvatarURL),
+		UserID: id, Username: username, DisplayName: textValue(update.DisplayName),
+		Bio: textValue(update.Bio), AvatarUrl: textValue(update.AvatarURL),
 	})
 	if err != nil {
 		return domain.Profile{}, mapWriteError(err)
 	}
 	return domain.Profile{
-		UserID:    userID,
-		Username:  row.Username,
-		Bio:       optionalText(row.Bio),
-		AvatarURL: optionalText(row.AvatarUrl),
-		CreatedAt: row.CreatedAt.Time,
-		UpdatedAt: row.UpdatedAt.Time,
+		UserID:      userID,
+		Username:    row.Username,
+		DisplayName: optionalText(row.DisplayName),
+		Bio:         optionalText(row.Bio),
+		AvatarURL:   optionalText(row.AvatarUrl),
+		CreatedAt:   row.CreatedAt.Time,
+		UpdatedAt:   row.UpdatedAt.Time,
 	}, nil
 }

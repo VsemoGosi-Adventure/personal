@@ -15,18 +15,20 @@ type profileHandler struct {
 }
 
 type ProfileRequest struct {
-	Username  string  `json:"username" binding:"required"`
-	Bio       *string `json:"bio" extensions:"x-nullable"`
-	AvatarURL *string `json:"avatarUrl" extensions:"x-nullable"`
+	Username    string  `json:"username" binding:"required"`
+	DisplayName *string `json:"displayName" extensions:"x-nullable" minLength:"1" maxLength:"60"`
+	Bio         *string `json:"bio" extensions:"x-nullable"`
+	AvatarURL   *string `json:"avatarUrl" extensions:"x-nullable"`
 }
 
 type ProfileResponse struct {
-	UserID    string    `json:"userId" format:"uuid"`
-	Username  string    `json:"username"`
-	Bio       *string   `json:"bio" extensions:"x-nullable"`
-	AvatarURL *string   `json:"avatarUrl" extensions:"x-nullable"`
-	CreatedAt time.Time `json:"createdAt" format:"date-time"`
-	UpdatedAt time.Time `json:"updatedAt" format:"date-time"`
+	UserID      string    `json:"userId" format:"uuid"`
+	Username    string    `json:"username"`
+	DisplayName *string   `json:"displayName" extensions:"x-nullable"`
+	Bio         *string   `json:"bio" extensions:"x-nullable"`
+	AvatarURL   *string   `json:"avatarUrl" extensions:"x-nullable"`
+	CreatedAt   time.Time `json:"createdAt" format:"date-time"`
+	UpdatedAt   time.Time `json:"updatedAt" format:"date-time"`
 }
 
 // GetProfile godoc
@@ -51,7 +53,7 @@ func (h profileHandler) get(c *gin.Context) {
 
 // UpsertProfile godoc
 // @Summary      Создание или обновление своего профиля
-// @Description  Полностью заменяет редактируемые поля профиля пользователя из заголовка X-User-ID.
+// @Description  Обновляет редактируемые поля своего профиля. При отсутствии displayName или значении null прежнее имя сохраняется.
 // @Tags         profile
 // @Accept       json
 // @Produce      json
@@ -72,7 +74,7 @@ func (h profileHandler) upsert(c *gin.Context) {
 		return
 	}
 	profile, err := h.service.Upsert(c.Request.Context(), middleware.UserID(c), domain.ProfileUpdate{
-		Username: request.Username, Bio: request.Bio, AvatarURL: request.AvatarURL,
+		Username: request.Username, DisplayName: request.DisplayName, Bio: request.Bio, AvatarURL: request.AvatarURL,
 	})
 	if err != nil {
 		writeServiceError(c, err)
@@ -83,7 +85,7 @@ func (h profileHandler) upsert(c *gin.Context) {
 
 func profileDTO(profile domain.Profile) ProfileResponse {
 	return ProfileResponse{
-		UserID: profile.UserID, Username: profile.Username, Bio: profile.Bio,
+		UserID: profile.UserID, Username: profile.Username, DisplayName: profile.DisplayName, Bio: profile.Bio,
 		AvatarURL: profile.AvatarURL, CreatedAt: profile.CreatedAt, UpdatedAt: profile.UpdatedAt,
 	}
 }
