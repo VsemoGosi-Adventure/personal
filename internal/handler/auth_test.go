@@ -56,3 +56,25 @@ func TestAuthRoutesDoNotRequireUserHeader(t *testing.T) {
 		}
 	}
 }
+
+func TestSocketCredentialsAreLimitedToSocketVerification(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := NewRouter(nil, nil, stubAuth{})
+	for _, tc := range []struct {
+		path, protocols string
+		status          int
+	}{
+		{"/v1/auth/verify-socket", "adventure.v1, bearer.valid", http.StatusOK},
+		{"/v1/auth/verify-socket", "adventure.v1, bearer.invalid", http.StatusUnauthorized},
+		{"/v1/auth/verify-socket", "bearer.valid", http.StatusUnauthorized},
+		{"/v1/auth/verify", "adventure.v1, bearer.valid", http.StatusUnauthorized},
+	} {
+		request := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		request.Header.Set("Sec-WebSocket-Protocol", tc.protocols)
+		result := httptest.NewRecorder()
+		router.ServeHTTP(result, request)
+		if result.Code != tc.status {
+			t.Errorf("%s returned %d, want %d", tc.path, result.Code, tc.status)
+		}
+	}
+}

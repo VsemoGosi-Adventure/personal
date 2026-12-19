@@ -9,6 +9,9 @@ import (
 type ProfileService interface {
 	Get(ctx context.Context, userID string) (domain.Profile, error)
 	Upsert(ctx context.Context, userID string, update domain.ProfileUpdate) (domain.Profile, error)
+	SetLocation(ctx context.Context, userID string, latitude, longitude float64) error
+	ClearLocation(ctx context.Context, userID string) error
+	NearbyProfiles(ctx context.Context, latitude, longitude, radius float64) ([]string, error)
 }
 
 type InterestService interface {
