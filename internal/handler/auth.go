@@ -141,7 +141,29 @@ func (h authHandler) verify(c *gin.Context) {
 		writeError(c, http.StatusUnauthorized, "unauthorized", "invalid credentials or token")
 		return
 	}
-	userID, err := h.service.Verify(parts[1])
+	h.verifyToken(c, parts[1])
+}
+
+func (h authHandler) verifySocket(c *gin.Context) {
+	if c.GetHeader("Authorization") != "" {
+		h.verify(c)
+		return
+	}
+	protocols := strings.Split(c.GetHeader("Sec-WebSocket-Protocol"), ",")
+	if len(protocols) != 2 || strings.TrimSpace(protocols[0]) != "adventure.v1" {
+		writeError(c, http.StatusUnauthorized, "unauthorized", "invalid socket credentials")
+		return
+	}
+	token, ok := strings.CutPrefix(strings.TrimSpace(protocols[1]), "bearer.")
+	if !ok {
+		writeError(c, http.StatusUnauthorized, "unauthorized", "invalid socket credentials")
+		return
+	}
+	h.verifyToken(c, token)
+}
+
+func (h authHandler) verifyToken(c *gin.Context, token string) {
+	userID, err := h.service.Verify(token)
 	if err != nil {
 		writeError(c, http.StatusUnauthorized, "unauthorized", "invalid credentials or token")
 		return

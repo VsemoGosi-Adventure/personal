@@ -20,12 +20,16 @@ func NewRouter(profiles service.ProfileService, interests service.InterestServic
 	authRoutes.POST("/refresh", authHandler.refresh)
 	authRoutes.POST("/logout", authHandler.logout)
 	authRoutes.GET("/verify", authHandler.verify)
+	authRoutes.GET("/verify-socket", authHandler.verifySocket)
 
 	api := router.Group("/v1", middleware.UserIDMiddleware())
 	profile := profileHandler{service: profiles}
 	interest := interestHandler{service: interests}
 	api.GET("/profile", profile.get)
 	api.PUT("/profile", profile.upsert)
+	api.PUT("/profile/location", profile.setLocation)
+	api.DELETE("/profile/location", profile.clearLocation)
+	router.GET("/internal/v1/profiles/nearby", profile.nearbyProfiles)
 	api.GET("/interests", interest.list)
 	api.GET("/profile/interests", interest.listForUser)
 	api.PUT("/profile/interests/:interestID", interest.add)

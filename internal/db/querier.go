@@ -12,8 +12,10 @@ import (
 
 type Querier interface {
 	AddUserInterest(ctx context.Context, arg AddUserInterestParams) error
+	ClearProfileLocation(ctx context.Context, userID pgtype.UUID) error
 	CreateCredentials(ctx context.Context, arg CreateCredentialsParams) (CreateCredentialsRow, error)
 	CreateInitialProfile(ctx context.Context, arg CreateInitialProfileParams) error
+	FindNearbyProfiles(ctx context.Context, arg FindNearbyProfilesParams) ([]pgtype.UUID, error)
 	GetCredentialsByEmail(ctx context.Context, email string) (GetCredentialsByEmailRow, error)
 	GetCredentialsByRefreshHash(ctx context.Context, refreshTokenHash pgtype.Text) (GetCredentialsByRefreshHashRow, error)
 	GetInterest(ctx context.Context, id int32) (GetInterestRow, error)
@@ -23,6 +25,7 @@ type Querier interface {
 	ListUserInterests(ctx context.Context, userID pgtype.UUID) ([]ListUserInterestsRow, error)
 	RemoveUserInterest(ctx context.Context, arg RemoveUserInterestParams) error
 	RotateRefreshToken(ctx context.Context, arg RotateRefreshTokenParams) (RotateRefreshTokenRow, error)
+	SetProfileLocation(ctx context.Context, arg SetProfileLocationParams) error
 	UpdateRefreshToken(ctx context.Context, arg UpdateRefreshTokenParams) (int64, error)
 	UpsertProfile(ctx context.Context, arg UpsertProfileParams) (UpsertProfileRow, error)
 }
