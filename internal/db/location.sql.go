@@ -33,6 +33,12 @@ WHERE NOT c.is_blocked
     ST_SetSRID(ST_MakePoint($1::float8, $2::float8), 4326)::geography,
     $3::float8
   )
+  AND EXISTS (
+    SELECT 1
+    FROM personal.user_interests ui
+    JOIN personal.interests i ON i.id = ui.interest_id
+    WHERE ui.user_id = p.user_id AND i.slug = ANY($4::text[])
+  )
 ORDER BY p.user_id
 LIMIT 1000
 `
@@ -41,10 +47,16 @@ type FindNearbyProfilesParams struct {
 	Longitude float64
 	Latitude  float64
 	Radius    float64
+	Interests []string
 }
 
 func (q *Queries) FindNearbyProfiles(ctx context.Context, arg FindNearbyProfilesParams) ([]pgtype.UUID, error) {
-	rows, err := q.db.Query(ctx, findNearbyProfiles, arg.Longitude, arg.Latitude, arg.Radius)
+	rows, err := q.db.Query(ctx, findNearbyProfiles,
+		arg.Longitude,
+		arg.Latitude,
+		arg.Radius,
+		arg.Interests,
+	)
 	if err != nil {
 		return nil, err
 	}

@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
+	"net/http"
 	"strings"
 	"unicode/utf8"
 
@@ -58,6 +60,9 @@ func (s *profileService) Upsert(ctx context.Context, userID string, update domai
 		}
 		update.DisplayName = &name
 	}
+	if update.AvatarURL != nil && !validAvatarImage(*update.AvatarURL) {
+		return domain.Profile{}, domain.ErrInvalidProfile
+	}
 	row, err := s.queries.UpsertProfile(ctx, db.UpsertProfileParams{
 		UserID: id, Username: username, DisplayName: textValue(update.DisplayName),
 		Bio: textValue(update.Bio), AvatarUrl: textValue(update.AvatarURL),
@@ -74,4 +79,21 @@ func (s *profileService) Upsert(ctx context.Context, userID string, update domai
 		CreatedAt:   row.CreatedAt.Time,
 		UpdatedAt:   row.UpdatedAt.Time,
 	}, nil
+}
+
+func validAvatarImage(value string) bool {
+	if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(value)), "data:") {
+		return true // Existing profiles and API clients can still use image URLs.
+	}
+	header, encoded, ok := strings.Cut(value, ",")
+	if !ok || len(encoded) > 900_000 {
+		return false
+	}
+	switch header {
+	case "data:image/jpeg;base64", "data:image/png;base64", "data:image/webp;base64":
+		image, err := base64.StdEncoding.Strict().DecodeString(encoded)
+		return err == nil && header == "data:"+http.DetectContentType(image)+";base64"
+	default:
+		return false
+	}
 }

@@ -29,7 +29,7 @@ func NewRouter(profiles service.ProfileService, interests service.InterestServic
 	api.PUT("/profile", profile.upsert)
 	api.PUT("/profile/location", profile.setLocation)
 	api.DELETE("/profile/location", profile.clearLocation)
-	router.GET("/internal/v1/profiles/nearby", profile.nearbyProfiles)
+	router.GET("/internal/v1/profiles/nearby-by-interest", profile.nearbyProfiles)
 	api.GET("/interests", interest.list)
 	api.GET("/profile/interests", interest.listForUser)
 	api.PUT("/profile/interests/:interestID", interest.add)
