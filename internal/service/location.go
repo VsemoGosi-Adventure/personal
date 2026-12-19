@@ -26,8 +26,10 @@ func (s *profileService) ClearLocation(ctx context.Context, userID string) error
 	return s.queries.ClearProfileLocation(ctx, id)
 }
 
-func (s *profileService) NearbyProfiles(ctx context.Context, latitude, longitude, radius float64) ([]string, error) {
-	rows, err := s.queries.FindNearbyProfiles(ctx, db.FindNearbyProfilesParams{Latitude: latitude, Longitude: longitude, Radius: radius})
+func (s *profileService) NearbyProfiles(ctx context.Context, latitude, longitude, radius float64, interests []string) ([]string, error) {
+	rows, err := s.queries.FindNearbyProfiles(ctx, db.FindNearbyProfilesParams{
+		Latitude: latitude, Longitude: longitude, Radius: radius, Interests: interests,
+	})
 	if err != nil {
 		return nil, err
 	}

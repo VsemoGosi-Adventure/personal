@@ -50,7 +50,7 @@ func (h profileHandler) nearbyProfiles(c *gin.Context) {
 		writeError(c, http.StatusBadRequest, "invalid_query", "valid coordinates and radius are required")
 		return
 	}
-	ids, err := h.service.NearbyProfiles(c.Request.Context(), latitude, longitude, radius)
+	ids, err := h.service.NearbyProfiles(c.Request.Context(), latitude, longitude, radius, c.QueryArray("interest"))
 	if err != nil {
 		writeServiceError(c, err)
 		return

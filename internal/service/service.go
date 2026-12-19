@@ -11,7 +11,7 @@ type ProfileService interface {
 	Upsert(ctx context.Context, userID string, update domain.ProfileUpdate) (domain.Profile, error)
 	SetLocation(ctx context.Context, userID string, latitude, longitude float64) error
 	ClearLocation(ctx context.Context, userID string) error
-	NearbyProfiles(ctx context.Context, latitude, longitude, radius float64) ([]string, error)
+	NearbyProfiles(ctx context.Context, latitude, longitude, radius float64, interests []string) ([]string, error)
 }
 
 type InterestService interface {

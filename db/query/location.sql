@@ -20,5 +20,11 @@ WHERE NOT c.is_blocked
     ST_SetSRID(ST_MakePoint(sqlc.arg(longitude)::float8, sqlc.arg(latitude)::float8), 4326)::geography,
     sqlc.arg(radius)::float8
   )
+  AND EXISTS (
+    SELECT 1
+    FROM personal.user_interests ui
+    JOIN personal.interests i ON i.id = ui.interest_id
+    WHERE ui.user_id = p.user_id AND i.slug = ANY(sqlc.arg(interests)::text[])
+  )
 ORDER BY p.user_id
 LIMIT 1000;
